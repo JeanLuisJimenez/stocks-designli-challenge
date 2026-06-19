@@ -1,33 +1,24 @@
 import { Tabs } from 'expo-router';
-import React from 'react';
+import { AntDesign } from '@expo/vector-icons';
+import { useColors } from '@/hooks/use-theme-color';
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function MainLayout() {
+  const { background, tabIconDefault, tabIconSelected } = useColors();
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
         headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
+        tabBarActiveTintColor: tabIconSelected,
+        tabBarInactiveTintColor: tabIconDefault,
+        tabBarStyle: { backgroundColor: background },
+      }}
+    >
       <Tabs.Screen
-        name="index"
+        name="stocks"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          title: 'Stocks',
+          tabBarIcon: ({ color, size }) => <AntDesign name={'stock'} color={color} size={size} />,
         }}
       />
     </Tabs>
