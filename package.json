@@ -11,7 +11,10 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "docker:build": "docker compose build",
+    "docker:start": "docker compose up",
+    "docker:stop": "docker compose down"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
