@@ -48,7 +48,7 @@ function RootLayoutNav() {
           backgroundColor: background,
         }}
       >
-        <Stack screenOptions={{ headerShown: false }}>
+        <Stack initialRouteName={'(tabs)'} screenOptions={{ headerShown: false }}>
           <Stack.Screen name="auth" />
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="stocks/[symbol]" />

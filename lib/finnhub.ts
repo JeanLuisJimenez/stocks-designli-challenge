@@ -7,6 +7,7 @@ const client = axios.create({
 
 client.interceptors.request.use((config) => {
   const token = process.env.EXPO_PUBLIC_FINNHUB_API_KEY;
+  console.log(token);
   config.params = { ...config.params, token };
   return config;
 });
@@ -85,7 +86,7 @@ export async function fetchQuote(symbol: string): Promise<Quote | void> {
   return client
     .get<Quote>('/quote', { params: { symbol } })
     .then(({ data }) => data)
-    .catch(() => {});
+    .catch(console.log);
 }
 
 export async function fetchQuotes(symbols: string[]): Promise<Record<string, Quote | void>> {

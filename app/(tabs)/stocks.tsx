@@ -1,12 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/context/auth';
 import { useWatchlist } from '@/context/watchlist';
-import {
-  fetchQuotes,
-  Quote,
-  SearchResult,
-  searchSymbols,
-} from '@/lib/finnhub';
+import { fetchQuotes, Quote, SearchResult, searchSymbols } from '@/lib/finnhub';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
@@ -41,7 +36,8 @@ export default function Dashboard() {
 
   const [quotes, setQuotes] = useState<Record<string, StockRow>>({});
   const [failedSymbols, setFailedSymbols] = useState<Set<string>>(new Set());
-  const [loading, setLoading] = useState(true);
+  const fetchedSymbols = useRef<Set<string>>(new Set());
+  const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   const [search, setSearch] = useState('');
@@ -55,6 +51,7 @@ export default function Dashboard() {
       setRefreshing(false);
       return;
     }
+    syms.forEach((s) => fetchedSymbols.current.add(s));
     try {
       const data = await fetchQuotes(syms);
       const nowFailed: string[] = [];
@@ -94,19 +91,11 @@ export default function Dashboard() {
   // Load quotes whenever the watchlist changes (new symbol added)
   useEffect(() => {
     if (!loaded) return;
-    const missing = symbols.filter((s) => !quotes[s]);
-    if (missing.length > 0) loadQuotes(missing);
-    else if (symbols.length === 0) setLoading(false);
-  }, [symbols, loaded, loadQuotes, quotes]);
-
-  // Initial full load
-  useEffect(() => {
-    if (!loaded) return;
-    setLoading(true);
-    loadQuotes(symbols);
-  }, [loadQuotes, loaded, symbols]);
-
-
+    const missing = symbols.filter((s) => !fetchedSymbols.current.has(s));
+    if (missing.length > 0) {
+      loadQuotes(missing);
+    } else if (symbols.length === 0) setLoading(false);
+  }, [symbols, loaded, loadQuotes]);
 
   // Debounced symbol search
   useEffect(() => {
@@ -140,6 +129,7 @@ export default function Dashboard() {
 
   const onRefresh = () => {
     setRefreshing(true);
+    fetchedSymbols.current.clear();
     loadQuotes(symbols);
   };
 
