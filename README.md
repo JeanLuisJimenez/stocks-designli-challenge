@@ -14,8 +14,9 @@ An Expo + React Native app with Firebase authentication, Firestore, and push not
 6. [EAS Build Configuration](#6-eas-build-configuration)
 7. [Local Android Development](#7-local-android-development)
 8. [Development Workflow](#8-development-workflow)
-9. [Firebase Cloud Functions](#9-firebase-cloud-functions)
-10. [Troubleshooting](#10-troubleshooting)
+9. [Docker Development](#9-docker-development)
+10. [Firebase Cloud Functions](#10-firebase-cloud-functions)
+11. [Troubleshooting](#11-troubleshooting)
 
 ---
 
@@ -300,7 +301,75 @@ Then open the already-installed dev client app on your device and connect to the
 
 ---
 
-## 9. Firebase Cloud Functions
+## 9. Docker Development
+
+Docker runs the Metro bundler and Expo web server inside a container so you don't need Node.js installed locally. iOS/Android native compilation still requires the host machine.
+
+### Prerequisites
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running.
+
+### Files
+
+| File | Purpose |
+|---|---|
+| `Dockerfile` | Node 22 Alpine image that installs deps and starts Expo |
+| `docker-compose.yml` | Port mappings, volume mounts, and env file loading |
+| `.dockerignore` | Excludes `node_modules`, `android`, `ios`, `.expo` from the build context |
+
+### Starting the dev server
+
+```bash
+npm run docker:build   # build the image (first time or after dependency changes)
+npm run docker:start   # start the container
+```
+
+Or in one step:
+
+```bash
+docker compose up --build
+```
+
+### Stopping
+
+```bash
+npm run docker:stop
+# or
+docker compose down
+```
+
+### Ports exposed
+
+| Port | Service |
+|---|---|
+| `8081` | Metro bundler |
+| `19000` | Expo dev server |
+| `19001` | Expo dev tools |
+| `19002` | Expo dev tools (legacy) |
+
+### Connecting a device
+
+The container starts Expo with `--host lan`, which broadcasts its LAN IP. To connect:
+
+- **Web:** open `http://localhost:8081` in your browser.
+- **Expo Go / dev client:** scan the QR code printed in the container logs. Your device must be on the same network as your host machine.
+
+### Hot reload
+
+Source files are mounted as a volume (`- .:/app`), so edits on the host are reflected immediately inside the container without rebuilding the image. `node_modules` lives in an anonymous volume inside the container and is never overwritten by the host mount.
+
+### Rebuilding after dependency changes
+
+Any time you add or remove an npm package, rebuild the image:
+
+```bash
+npm run docker:build
+npm run docker:start
+```
+
+---
+
+## 10. Firebase Cloud Functions
 
 Cloud Functions are located in the `functions/` directory and are deployed separately from the mobile app.
 
@@ -333,7 +402,7 @@ firebase emulators:start --only functions
 
 ---
 
-## 10. Troubleshooting
+## 11. Troubleshooting
 
 ### Android build fails: CMake error in react-native-worklets
 
@@ -383,7 +452,7 @@ Then run `npx expo prebuild --clean` to regenerate the Podfile.
 
 **Cause:** Expo Go does not include the Firebase native modules this project requires.
 
-**Fix:** Install the dev client build instead. See [Development Workflow](#8-development-workflow).
+**Fix:** Install the dev client build instead. See [Development Workflow](#8-development-workflow) or [Docker Development](#9-docker-development) for web target.
 
 ---
 
