@@ -7,6 +7,7 @@ import {
 } from '@react-native-firebase/auth';
 import type { FirebaseAuthTypes } from '@react-native-firebase/auth';
 import { createContext, useContext, useEffect, useState } from 'react';
+import { requestNotificationPermission, saveFcmToken } from '@/lib/notifications';
 
 type AuthContextValue = {
   user: FirebaseAuthTypes.User | null;
@@ -26,6 +27,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const unsub = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
       setLoading(false);
+      if (firebaseUser) {
+        requestNotificationPermission().then((granted) => {
+          if (granted) saveFcmToken(firebaseUser.uid).catch(console.warn);
+        });
+      }
     });
     return () => unsub();
   }, []);

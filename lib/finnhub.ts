@@ -135,16 +135,20 @@ export function createFinnhubSocket(
   symbols: string[],
   onTrade: (trades: WsTrade[]) => void,
 ): () => void {
-  const ws = new WebSocket(`wss://ws.finnhub.io?token=${process.env.EXPO_PUBLIC_FINNHUB_SECRET}`);
+  const ws = new WebSocket(`wss://ws.finnhub.io?token=${process.env.EXPO_PUBLIC_FINNHUB_API_KEY}`);
 
   ws.onopen = () => {
-    symbols.forEach((s) => ws.send(JSON.stringify({ type: 'subscribe', symbol: s })));
+    symbols.forEach((s) => {
+      ws.send(JSON.stringify({ type: 'subscribe', symbol: s }));
+    });
   };
 
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.type === 'trade' && Array.isArray(msg.data)) {
       onTrade(msg.data as WsTrade[]);
+    } else if (msg.type === 'ping') {
+      ws.send(JSON.stringify({ type: 'pong', status: 200 }));
     }
   };
 
@@ -156,6 +160,40 @@ export function createFinnhubSocket(
         ws.send(JSON.stringify({ type: 'unsubscribe', symbol: s }));
       }
     });
-    ws.close();
+    ws.close(0);
   };
+}
+
+// --- Yahoo Finance (free, unofficial) --------------------------------------
+
+export type YahooInterval = '1d' | '1wk';
+export type YahooRange = '5d' | '1mo' | '3mo' | '6mo';
+
+export type YahooCandle = {
+  timestamps: number[];
+  closes: number[];
+};
+
+export async function fetchYahooChart(
+  symbol: string,
+  interval: YahooInterval = '1d',
+  range: YahooRange = '1mo',
+): Promise<YahooCandle> {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=${interval}&range=${range}`;
+  const res = await fetch(url, {
+    headers: { 'User-Agent': 'Mozilla/5.0' },
+  });
+  if (!res.ok) throw new Error(`Yahoo chart ${res.status}`);
+  const json = await res.json();
+  const result = json?.chart?.result?.[0];
+  if (!result) throw new Error('No data');
+  const closes: number[] = result.indicators.quote[0].close.map((v: number | null) => v ?? 0);
+  return { timestamps: result.timestamp as number[], closes };
+}
+
+export async function isMarketOpen(exchange = 'US'): Promise<boolean> {
+  return client
+    .get<{ isOpen: boolean }>('/stock/market-status', { params: { exchange } })
+    .then(({ data }) => data.isOpen)
+    .catch(() => false);
 }

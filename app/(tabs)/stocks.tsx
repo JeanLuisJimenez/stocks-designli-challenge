@@ -2,12 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/context/auth';
 import { useWatchlist } from '@/context/watchlist';
 import {
-  createFinnhubSocket,
   fetchQuotes,
   Quote,
   SearchResult,
   searchSymbols,
-  WsTrade,
 } from '@/lib/finnhub';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -76,7 +74,6 @@ export default function Dashboard() {
       if (nowFailed.length > 0) {
         setFailedSymbols((prev) => {
           const next = new Set(prev);
-          console.log(nowFailed);
           nowFailed.forEach((s) => next.add(s));
           return next;
         });
@@ -109,20 +106,7 @@ export default function Dashboard() {
     loadQuotes(symbols);
   }, [loadQuotes, loaded, symbols]);
 
-  // WebSocket live prices
-  useEffect(() => {
-    if (!loaded || symbols.length === 0) return;
-    const close = createFinnhubSocket(symbols, (trades: WsTrade[]) => {
-      setQuotes((prev) => {
-        const next = { ...prev };
-        for (const trade of trades) {
-          if (next[trade.s]) next[trade.s] = { ...next[trade.s], livePrice: trade.p };
-        }
-        return next;
-      });
-    });
-    return close;
-  }, [symbols, loaded]);
+
 
   // Debounced symbol search
   useEffect(() => {
@@ -295,16 +279,14 @@ export default function Dashboard() {
                       </View>
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={styles.symbol}>{row.symbol}</Text>
-                        <Text style={styles.errorMsg}>
-                          Error loading data · swipe to remove
-                        </Text>
+                        <Text style={styles.errorMsg}>Error loading data · swipe to remove</Text>
                       </View>
                     </View>
                   </View>
                 ) : (
                   <Pressable
                     style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
-                    onPress={() => router.push(`/stock/${row.symbol}`)}
+                    onPress={() => router.push(`/stocks/${row.symbol}`)}
                   >
                     <View style={styles.cardLeft}>
                       <View style={styles.symbolBadge}>

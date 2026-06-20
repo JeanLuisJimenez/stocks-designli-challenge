@@ -1,0 +1,24 @@
+diff --git a/node_modules/react-native-worklets/android/CMakeLists.txt b/node_modules/react-native-worklets/android/CMakeLists.txt
+index 120f2ce..4c92ab4 100644
+--- a/node_modules/react-native-worklets/android/CMakeLists.txt
++++ b/node_modules/react-native-worklets/android/CMakeLists.txt
+@@ -2,6 +2,7 @@ project(Worklets)
+ cmake_minimum_required(VERSION 3.8)
+ 
+ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
++set(CMAKE_SUPPRESS_REGENERATION true)
+ 
+ set(CMAKE_CXX_STANDARD 20)
+ 
+@@ -52,9 +53,9 @@ set(BUILD_DIR "${CMAKE_SOURCE_DIR}/build")
+ set(ANDROID_CPP_DIR "${CMAKE_SOURCE_DIR}/src/main/cpp")
+ set(COMMON_CPP_DIR "${CMAKE_SOURCE_DIR}/../Common/cpp")
+ 
+-file(GLOB_RECURSE WORKLETS_COMMON_CPP_SOURCES CONFIGURE_DEPENDS
++file(GLOB_RECURSE WORKLETS_COMMON_CPP_SOURCES
+      "${COMMON_CPP_DIR}/worklets/*.cpp")
+-file(GLOB_RECURSE WORKLETS_ANDROID_CPP_SOURCES CONFIGURE_DEPENDS
++file(GLOB_RECURSE WORKLETS_ANDROID_CPP_SOURCES
+      "${ANDROID_CPP_DIR}/worklets/*.cpp")
+ 
+ # Consume shared libraries and headers from prefabs

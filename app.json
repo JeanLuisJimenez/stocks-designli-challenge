@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "stock-tracker-designli-test",
+    "name": "Stock Tracker Designli",
     "slug": "stock-tracker-designli-test",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -21,7 +21,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.jean.stockstest"
     },
     "web": {
       "output": "static",
@@ -30,6 +31,7 @@
     "plugins": [
       "@react-native-firebase/app",
       "@react-native-firebase/auth",
+      "@react-native-firebase/messaging",
       [
         "expo-build-properties",
         {
@@ -42,7 +44,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/splash-screen.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#ffffff",
@@ -55,6 +57,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "ac0e982a-5b02-4f80-b5f9-e832b40106bc"
+      }
     }
   }
 }

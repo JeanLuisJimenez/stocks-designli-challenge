@@ -7,6 +7,7 @@ export default function MainLayout() {
 
   return (
     <Tabs
+      initialRouteName={'stocks'}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: tabIconSelected,
